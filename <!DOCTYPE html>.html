@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тестирование</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f6f8;
+      color: #1f2328;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .warning-banner {
+      background: #fff8e6;
+      border: 1px solid #f5c242;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #ffdb4d;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #ffd21f;
+    }
+
+    iframe {
+      width: 100%;
+      min-height: 75vh;
+      border: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .blocked {
+      text-align: center;
+      padding: 36px 16px;
+    }
+
+    .blocked h2 {
+      color: #d93025;
+      margin-top: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Экран 1: Инструкция перед началом -->
+    <div id="start-screen">
+      <h2>Инструкция перед началом теста</h2>
+      <div class="warning-banner">
+        <strong>Важно:</strong> во время выполнения теста запрещено сворачивать браузер,
+        переключаться на другие вкладки или открывать другие приложения.
+        При покидании страницы тест будет немедленно закрыт без возможности продолжить.
+      </div>
+      <p>Убедитесь, что уведомления выключены, и нажмите кнопку ниже.</p>
+      <button class="btn" id="start-btn">Начать тест</button>
+    </div>
+
+    <!-- Экран 2: Встроенная Яндекс Форма -->
+    <div id="test-screen" class="hidden">
+      <div class="warning-banner">
+        Не покидайте эту страницу до отправки ответов — при переключении вкладки или приложения тест закроется.
+      </div>
+      <!-- ВСТАВЬТЕ НИЖЕ ВАШУ ССЫЛКУ ИЗ ЯНДЕКС ФОРМ (Поделиться -> Встроить на сайт) -->
+      <iframe id="yandex-form" src="https://forms.yandex.ru/_static/embed.js"></script><iframe
+          src="https://forms.yandex.ru/u/6b24dbff28697bc8d9997ead?iframe=1" frameborder="0"
+          name="ya-form-6b24dbff28697bc8d9997ead" width="650"></iframe>"
+        frameborder="0"
+        name="ya-form"
+        ></iframe>
+    </div>
+
+    <!-- Экран 3: Сообщение о блокировке -->
+    <div id="blocked-screen" class="blocked hidden">
+      <h2>Тест закрыт</h2>
+      <p>Вы покинули страницу тестирования или переключились на другое окно/приложение.</p>
+      <p id="reason-text" style="color: #666; font-size: 14px;"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ya_test_aborted_v1";
+      let testStarted = false;
+      let testAborted = false;
+
+      const startScreen = document.getElementById("start-screen");
+      const testScreen = document.getElementById("test-screen");
+      const blockedScreen = document.getElementById("blocked-screen");
+      const reasonText = document.getElementById("reason-text");
+      const formFrame = document.getElementById("yandex-form");
+      const startBtn = document.getElementById("start-btn");
+
+      function abortTest(reason) {
+        if (testAborted) return;
+        testAborted = true;
+        localStorage.setItem(STORAGE_KEY, reason);
+
+        // Полностью выгружаем iframe с формой
+        formFrame.src = "about:blank";
+        testScreen.classList.add("hidden");
+        startScreen.classList.add("hidden");
+        blockedScreen.classList.remove("hidden");
+        reasonText.textContent = "Причина: " + reason;
+      }
+
+      // Проверяем, не была ли попытка уже прервана ранее в этом браузере
+      const savedReason = localStorage.getItem(STORAGE_KEY);
+      if (savedReason) {
+        abortTest(savedReason);
+        return;
+      }
+
+      startBtn.addEventListener("click", function () {
+        testStarted = true;
+        startScreen.classList.add("hidden");
+        testScreen.classList.remove("hidden");
+      });
+
+      // Отслеживание сворачивания браузера / переключения вкладки / перехода в другое приложение
+      document.addEventListener("visibilitychange", function () {
+        if (testStarted && document.hidden) {
+          abortTest("вкладка скрыта или браузер свёрнут");
+        }
+      });
+
+      // Дополнительная проверка потери фокуса окна (помогает при разделении экрана на смартфонах)
+      window.addEventListener("blur", function () {
+        if (testStarted) {
+          // Небольшая задержка, чтобы клик внутрь самого iframe Яндекс Формы не считался уходом
+          setTimeout(function () {
+            if (document.activeElement !== formFrame) {
+              abortTest("потеря фокуса окна тестирования");
+            }
+          }, 150);
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
