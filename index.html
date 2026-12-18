@@ -1,15 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Тестирование</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -19,7 +15,6 @@
       justify-content: center;
       padding: 16px;
     }
-
     .container {
       width: 100%;
       max-width: 760px;
@@ -28,7 +23,6 @@
       padding: 20px;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     }
-
     .warning-banner {
       background: #fff8e6;
       border: 1px solid #f5c242;
@@ -38,7 +32,6 @@
       font-size: 14px;
       line-height: 1.45;
     }
-
     .btn {
       display: inline-block;
       background: #ffdb4d;
@@ -50,36 +43,21 @@
       font-weight: 600;
       cursor: pointer;
     }
-
-    .btn:hover {
-      background: #ffd21f;
-    }
-
     iframe {
       width: 100%;
-      min-height: 75vh;
+      min-height: 80vh;
       border: none;
     }
-
-    .hidden {
-      display: none !important;
-    }
-
+    .hidden { display: none !important; }
     .blocked {
       text-align: center;
       padding: 36px 16px;
     }
-
-    .blocked h2 {
-      color: #d93025;
-      margin-top: 0;
-    }
+    .blocked h2 { color: #d93025; margin-top: 0; }
   </style>
 </head>
-
 <body>
   <div class="container">
-    <!-- Экран 1: Инструкция перед началом -->
     <div id="start-screen">
       <h2>Инструкция перед началом теста</h2>
       <div class="warning-banner">
@@ -91,21 +69,18 @@
       <button class="btn" id="start-btn">Начать тест</button>
     </div>
 
-    <!-- Экран 2: Встроенная Яндекс Форма -->
     <div id="test-screen" class="hidden">
       <div class="warning-banner">
         Не покидайте эту страницу до отправки ответов — при переключении вкладки или приложения тест закроется.
       </div>
-      <!-- ВСТАВЬТЕ НИЖЕ ВАШУ ССЫЛКУ ИЗ ЯНДЕКС ФОРМ (Поделиться -> Встроить на сайт) -->
-      <iframe id="yandex-form" src="https://forms.yandex.ru/_static/embed.js"></script><iframe
-          src="https://forms.yandex.ru/u/6b24dbff28697bc8d9997ead?iframe=1" frameborder="0"
-          name="ya-form-6b24dbff28697bc8d9997ead" width="650"></iframe>"
+      <iframe
+        id="yandex-form"
+        src="https://yandex.ru"
         frameborder="0"
         name="ya-form"
-        ></iframe>
+      ></iframe>
     </div>
 
-    <!-- Экран 3: Сообщение о блокировке -->
     <div id="blocked-screen" class="blocked hidden">
       <h2>Тест закрыт</h2>
       <p>Вы покинули страницу тестирования или переключились на другое окно/приложение.</p>
@@ -130,8 +105,6 @@
         if (testAborted) return;
         testAborted = true;
         localStorage.setItem(STORAGE_KEY, reason);
-
-        // Полностью выгружаем iframe с формой
         formFrame.src = "about:blank";
         testScreen.classList.add("hidden");
         startScreen.classList.add("hidden");
@@ -139,7 +112,6 @@
         reasonText.textContent = "Причина: " + reason;
       }
 
-      // Проверяем, не была ли попытка уже прервана ранее в этом браузере
       const savedReason = localStorage.getItem(STORAGE_KEY);
       if (savedReason) {
         abortTest(savedReason);
@@ -152,17 +124,14 @@
         testScreen.classList.remove("hidden");
       });
 
-      // Отслеживание сворачивания браузера / переключения вкладки / перехода в другое приложение
       document.addEventListener("visibilitychange", function () {
         if (testStarted && document.hidden) {
           abortTest("вкладка скрыта или браузер свёрнут");
         }
       });
 
-      // Дополнительная проверка потери фокуса окна (помогает при разделении экрана на смартфонах)
       window.addEventListener("blur", function () {
         if (testStarted) {
-          // Небольшая задержка, чтобы клик внутрь самого iframe Яндекс Формы не считался уходом
           setTimeout(function () {
             if (document.activeElement !== formFrame) {
               abortTest("потеря фокуса окна тестирования");
@@ -173,5 +142,5 @@
     })();
   </script>
 </body>
-
 </html>
+
